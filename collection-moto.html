@@ -611,6 +611,27 @@
         const col = catalog[COLLECTION] || {};
         Object.keys(CATEGORIES).forEach(cat => buildGrid(cat, col[cat]));
 
+        // Add sections for custom categories not in CATEGORIES
+        Object.keys(col).forEach(catKey => {
+          if (CATEGORIES[catKey] !== undefined) return;
+          const items = col[catKey];
+          if (!items || items.length === 0) return;
+          const container = document.querySelector('.collection-page');
+          const section = document.createElement('section');
+          section.className = 'cat-section';
+          section.id = catKey;
+          section.innerHTML = `<h2>${catKey}</h2><div class="photo-grid" id="grid-${catKey}"></div>`;
+          container.appendChild(section);
+          const nav = document.querySelector('.cat-nav');
+          if (nav) {
+            const a = document.createElement('a');
+            a.href = '#' + catKey;
+            a.textContent = catKey;
+            nav.appendChild(a);
+          }
+          buildGrid(catKey, items);
+        });
+
         // Active anchor highlight
         const sections = document.querySelectorAll('.cat-section');
         const navLinks = document.querySelectorAll('.cat-nav a');

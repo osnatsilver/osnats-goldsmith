@@ -152,6 +152,29 @@
       font-family: 'Heebo', sans-serif;
     }
     .btn-link:hover { color: var(--teal-light); }
+    .btn-translate {
+      background: rgba(26, 181, 200, 0.15);
+      border: 1px solid var(--border-glow);
+      color: var(--teal-light);
+      border-radius: 8px;
+      padding: 0 1rem;
+      font-family: 'Heebo', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .btn-translate:hover { background: rgba(26, 181, 200, 0.28); }
+    .btn-translate:disabled { opacity: 0.5; cursor: not-allowed; }
+    .new-cat-box {
+      display: none;
+      margin-top: 0.6rem;
+      background: rgba(10, 61, 92, 0.5);
+      border: 1px solid var(--border-glow);
+      border-radius: 8px;
+      padding: 0.8rem;
+    }
 
     .error-msg {
       background: rgba(220, 50, 50, 0.15);
@@ -374,7 +397,10 @@
       </div>
       <div class="field">
         <label>שם באנגלית <span class="required">*</span></label>
-        <input type="text" id="field-name-en" placeholder="לדוגמה: The Welsh Dragon">
+        <div style="display:flex; gap:0.5rem; align-items:stretch">
+          <input type="text" id="field-name-en" placeholder="לדוגמה: The Welsh Dragon" style="flex:1">
+          <button type="button" class="btn-translate" id="translate-btn" onclick="autoTranslate()">תרגמי</button>
+        </div>
       </div>
       <div class="row-2">
         <div class="field">
@@ -393,19 +419,27 @@
         <div class="field">
           <label>קולקציה <span class="required">*</span></label>
           <select id="field-collection">
-            <option value="kayaks">קיאק</option>
-            <option value="land">טבע</option>
-            <option value="moto">מוטו</option>
+            <option value="kayaks">קיאקים וים</option>
+            <option value="land">עולים ליבשה</option>
+            <option value="moto">עולים לשטח - אופנועים</option>
           </select>
         </div>
         <div class="field">
           <label>סוג תכשיט <span class="required">*</span></label>
-          <select id="field-category">
+          <select id="field-category" onchange="handleCategoryChange(this)">
             <option value="necklaces">שרשרת</option>
             <option value="pins">סיכה</option>
             <option value="earrings">עגילים</option>
             <option value="rings">טבעת</option>
           </select>
+          <div class="new-cat-box" id="new-cat-box">
+            <label style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.4rem; display:block">שם הסוג החדש (בעברית):</label>
+            <div style="display:flex; gap:0.5rem; align-items:center">
+              <input type="text" id="new-cat-input" placeholder='לדוגמה: צמידים לרגל' style="flex:1">
+              <button type="button" class="btn-translate" onclick="confirmNewCategory()">הוסיפי</button>
+              <button type="button" class="btn-link" onclick="cancelNewCategory()" style="text-decoration:none; padding:0 0.3rem">ביטול</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -438,13 +472,15 @@
   // =====================
   // CONFIG - change these when moving to Osnat's GitHub account
   // =====================
+
   const REPO_OWNER = 'sealilev';
   const REPO_NAME  = 'osnats-goldsmith';
   const BRANCH     = 'claude/compassionate-turing-3snfzi';
   // =====================
 
-  const STORAGE_TOKEN = 'osnats_token';
-  const STORAGE_HASH  = 'osnats_pass_hash';
+  const STORAGE_TOKEN    = 'osnats_token';
+  const STORAGE_HASH     = 'osnats_pass_hash';
+  const STORAGE_CATS     = 'osnats_custom_cats';
 
   // --- Init ---
   window.addEventListener('load', () => {
@@ -498,6 +534,7 @@
     localStorage.setItem(STORAGE_TOKEN, token);
     localStorage.setItem(STORAGE_HASH, hash);
     show('screen-admin');
+    loadCustomCategories();
   }
 
   function showErr(el, msg) {
@@ -518,6 +555,7 @@
     if (hash === stored) {
       document.getElementById('login-pass').value = '';
       show('screen-admin');
+      loadCustomCategories();
     } else {
       showErr(err, 'סיסמה שגויה');
     }
@@ -653,6 +691,88 @@
 
   function hideStatus() {
     document.getElementById('status-msg').style.display = 'none';
+  }
+
+  // --- Auto-translate ---
+  async function autoTranslate() {
+    const name = document.getElementById('field-name').value.trim();
+    if (!name) { alert('קודם הזיני שם בעברית'); return; }
+    const btn = document.getElementById('translate-btn');
+    btn.disabled = true;
+    btn.textContent = '...';
+    try {
+      const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(name)}&langpair=he|en`);
+      const data = await res.json();
+      const translated = data?.responseData?.translatedText;
+      if (translated && translated.toLowerCase() !== name.toLowerCase()) {
+        document.getElementById('field-name-en').value = translated;
+      } else {
+        alert('לא הצלחתי לתרגם. נסי לכתוב ידנית.');
+      }
+    } catch {
+      alert('שגיאת תרגום. בדקי חיבור אינטרנט.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'תרגמי';
+    }
+  }
+
+  // --- Custom categories ---
+  function loadCustomCategories() {
+    const cats = JSON.parse(localStorage.getItem(STORAGE_CATS) || '[]');
+    const select = document.getElementById('field-category');
+    cats.forEach(cat => {
+      if (!select.querySelector(`option[value="${CSS.escape(cat.key)}"]`)) {
+        const opt = document.createElement('option');
+        opt.value = cat.key;
+        opt.textContent = cat.label;
+        select.appendChild(opt);
+      }
+    });
+    // Always keep __new__ last
+    const newOpt = select.querySelector('option[value="__new__"]');
+    if (!newOpt) {
+      const o = document.createElement('option');
+      o.value = '__new__';
+      o.textContent = '+ הוספת סוג חדש';
+      select.appendChild(o);
+    } else {
+      select.appendChild(newOpt);
+    }
+  }
+
+  function handleCategoryChange(select) {
+    document.getElementById('new-cat-box').style.display =
+      select.value === '__new__' ? 'block' : 'none';
+    if (select.value === '__new__') document.getElementById('new-cat-input').focus();
+  }
+
+  function confirmNewCategory() {
+    const label = document.getElementById('new-cat-input').value.trim();
+    if (!label) { alert('נא להזין שם'); return; }
+    const key = label;
+    const cats = JSON.parse(localStorage.getItem(STORAGE_CATS) || '[]');
+    if (!cats.find(c => c.key === key)) {
+      cats.push({ key, label });
+      localStorage.setItem(STORAGE_CATS, JSON.stringify(cats));
+    }
+    const select = document.getElementById('field-category');
+    if (!select.querySelector(`option[value="${CSS.escape(key)}"]`)) {
+      const newOpt = select.querySelector('option[value="__new__"]');
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = label;
+      select.insertBefore(opt, newOpt);
+    }
+    select.value = key;
+    document.getElementById('new-cat-input').value = '';
+    document.getElementById('new-cat-box').style.display = 'none';
+  }
+
+  function cancelNewCategory() {
+    document.getElementById('new-cat-box').style.display = 'none';
+    document.getElementById('new-cat-input').value = '';
+    document.getElementById('field-category').selectedIndex = 0;
   }
 
   // --- Form submit ---
