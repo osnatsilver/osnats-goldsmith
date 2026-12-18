@@ -28,6 +28,8 @@
     .contact-row-value { font-size: 1rem; font-weight: 600; color: var(--silver-shine); }
     .contact-wa-btn { display: flex; align-items: center; justify-content: center; gap: 0.6rem; background: #25D366; color: #fff; border: none; border-radius: 12px; padding: 0.8rem 1.8rem; font-size: 1.05rem; font-family: 'Heebo', sans-serif; font-weight: 700; text-decoration: none; transition: background 0.2s; cursor: pointer; width: 100%; }
     .contact-wa-btn:hover { background: #1db954; }
+    .contact-email-btn { display: flex; align-items: center; justify-content: center; gap: 0.6rem; background: transparent; color: var(--silver-shine); border: 1px solid var(--border-glow); border-radius: 12px; padding: 0.7rem 1.8rem; font-size: 1rem; font-family: 'Heebo', sans-serif; font-weight: 600; text-decoration: none; transition: border-color 0.2s, background 0.2s; cursor: pointer; width: 100%; box-sizing: border-box; }
+    .contact-email-btn:hover { border-color: var(--teal-bright); background: rgba(46,196,218,0.07); }
     .contact-divider { height: 1px; background: var(--border-glow); margin: 0; }
     .contact-note { font-size: 0.82rem; color: var(--text-muted); text-align: center; line-height: 1.6; }
   </style>
@@ -75,6 +77,10 @@
           💬 Send WhatsApp
         </a>
 
+        <a href="mailto:osnatsilver@gmail.com" class="contact-email-btn">
+          ✉️ Send Email
+        </a>
+
         <div class="contact-divider"></div>
 
         <div class="contact-row">
@@ -82,6 +88,14 @@
           <div class="contact-row-body">
             <div class="contact-row-label">Phone</div>
             <div class="contact-row-value">052-374-4408</div>
+          </div>
+        </div>
+
+        <div class="contact-row">
+          <span class="contact-row-icon">✉️</span>
+          <div class="contact-row-body">
+            <div class="contact-row-label">Email</div>
+            <div class="contact-row-value"><a href="mailto:osnatsilver@gmail.com" style="color:inherit;text-decoration:none;">osnatsilver@gmail.com</a></div>
           </div>
         </div>
 
@@ -96,8 +110,8 @@
         <div class="contact-divider"></div>
 
         <p class="contact-note">
-          For questions about jewelry, special orders, workshops and courses,
-          <br>I am available on WhatsApp and happy to help.
+          For questions about jewelry, special orders, workshops and courses —
+          <br>WhatsApp, email or phone. Happy to hear from you.
         </p>
 
       </div>
