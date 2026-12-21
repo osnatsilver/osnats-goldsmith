@@ -97,12 +97,6 @@
   "land": {
     "necklaces": [
       {
-        "path": "images/jewelry/land/necklaces/צב ללב.png",
-        "name": "צב ללב",
-        "name_en": "Turtle to the Heart",
-        "price": 320
-      },
-      {
         "path": "images/jewelry/land/necklaces/נאד מים.jpeg",
         "name": "נאד מים",
         "name_en": "Water Canteen",
