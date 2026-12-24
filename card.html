@@ -75,6 +75,20 @@
       position: relative;
       z-index: 2;
     }
+    .jewelry-photo {
+      display: block;
+      width: 100%;
+      height: clamp(120px, 24dvh, 220px);
+      object-fit: cover;
+      object-position: center 55%;
+      opacity: 0.4;
+      margin-bottom: 0.6rem;
+      border-radius: 16px;
+      -webkit-mask-image: radial-gradient(ellipse at center, #000 55%, transparent 100%);
+      mask-image: radial-gradient(ellipse at center, #000 55%, transparent 100%);
+      position: relative;
+      z-index: 1;
+    }
     .buttons {
       display: flex;
       flex-direction: column;
@@ -143,6 +157,8 @@
 
 
   <p class="tagline">"זה כיף לענוד תכשיט,<br>זה אושר לענוד תכשיט שיצרת"</p>
+
+  <img class="jewelry-photo" src="images/card-jewelry.jpg" alt="תליוני רימון בכסף">
 
   <div class="buttons">
     <a href="https://wa.me/972523744408" class="btn btn-wa" target="_blank" rel="noopener noreferrer">
